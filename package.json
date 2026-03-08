@@ -1,0 +1,8 @@
+{
+  "name": "mmm-heatmaps",
+  "version": "1.0.0",
+  "description": "A MagicMirror² module for habit tracking heatmaps powered by Heat.js",
+  "main": "MMM-HeatMaps.js",
+  "keywords": ["MagicMirror", "heatmap", "habit-tracker", "heat.js"],
+  "license": "MIT"
+}
