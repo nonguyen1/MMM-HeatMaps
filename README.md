@@ -164,6 +164,46 @@ dataFile: [
 ],
 ```
 
+## Full Example
+
+Map-only view with a custom title, no legend, last 4 months, and a blue color theme:
+
+```js
+{
+  module: "MMM-HeatMaps",
+  position: "bottom_left",
+  config: {
+    dataFile: "habits/putting.json",
+    lastNMonths: 4,
+    heatJsOptions: {
+      guide: { enabled: false },
+      title: {
+        showText: true,
+        text: "Putting",
+        showYearSelector: false,
+        showTitleDropDownButton: false,
+        showSectionText: false,
+      },
+      views: {
+        map: {
+          highlightCurrentDay: true,
+          showMonthDayGaps: false,
+        },
+        chart: { enabled: false },
+        line: { enabled: false },
+        days: { enabled: false },
+        months: { enabled: false },
+        colorRanges: { enabled: false },
+      },
+      defaultView: "map",
+      colorRanges: [
+        { id: "1", name: "Practiced", minimum: 1, cssClassName: "day-color-blue-4" },
+      ],
+    },
+  },
+},
+```
+
 ## License
 
 MIT
