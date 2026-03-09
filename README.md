@@ -1,16 +1,8 @@
 # MMM-HeatMaps
 
-A [MagicMirror²](https://magicmirror.builders/) module for visualizing habit tracking data as interactive heatmaps, powered by [Heat.js](https://github.com/williamtroup/Heat.js/).
+A [MagicMirror²](https://magicmirror.builders/) module that displays habit tracking data as heatmaps using [Heat.js](https://github.com/williamtroup/Heat.js/).
 
-![Heat.js](https://img.shields.io/badge/Heat.js-v5.0.1-orange)
-
-## Features
-
-- 📊 6 visualization views: Map, Chart (bar graph), Line, Days, Months, Color Ranges
-- 📁 Reads habit data from a JSON file — edits are reflected live
-- 🔧 Full Heat.js configuration passthrough via `heatJsOptions`
-- 🎨 Dark theme styling for MagicMirror
-- 📅 Displays a full year of data
+![preview](img/preview.png)
 
 ## Installation
 
@@ -19,41 +11,11 @@ cd ~/MagicMirror/modules
 git clone https://github.com/your-username/MMM-HeatMaps.git
 ```
 
-No `npm install` needed — Heat.js is bundled with zero dependencies.
+No `npm install` needed — zero dependencies.
 
-## Data Format
+## Quick Start
 
-Create a JSON file with dates as keys (`YYYY-MM-DD`) and counts as values:
-
-```json
-{
-  "2026-01-15": 3,
-  "2026-01-16": 1,
-  "2026-01-18": 4,
-  "2026-02-01": 2
-}
-```
-
-A sample file is included at `habits/exercise.json`.
-
-## Configuration
-
-Add to your `config.js`:
-
-### Single Habit
-
-```js
-{
-  module: "MMM-HeatMaps",
-  position: "bottom_bar",
-  header: "Exercise",
-  config: {
-    dataFile: "habits/exercise.json",
-  },
-},
-```
-
-### Multiple Habits
+1. Add the module to your `config.js`:
 
 ```js
 {
@@ -62,115 +24,134 @@ Add to your `config.js`:
   header: "Exercise",
   config: {
     dataFile: "habits/exercise.json",
-    heatJsOptions: {
-      defaultView: "map",
-    },
-  },
-},
-{
-  module: "MMM-HeatMaps",
-  position: "bottom_right",
-  header: "Reading",
-  config: {
-    dataFile: "habits/reading.json",
-    heatJsOptions: {
-      defaultView: "chart",
-    },
   },
 },
 ```
 
-### Config Options
+2. Create a JSON file at `modules/MMM-HeatMaps/habits/exercise.json`:
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `dataFile` | `string` | `"habits/exercise.json"` | Path to the JSON data file (relative to module folder, or absolute) |
-| `heatJsOptions` | `object` | `{}` | Heat.js binding options passed directly to Heat.js. See below. |
-
-### Heat.js Options
-
-The `heatJsOptions` object is passed directly to Heat.js as binding options. You can use any option from the [Heat.js documentation](https://www.heatjs.com/docs/binding/basic). Some useful ones:
-
-```js
-heatJsOptions: {
-  // Which view to show by default: "map", "chart", "line", "days", "months", "color-ranges"
-  defaultView: "map",
-
-  // View-specific options
-  views: {
-    map: {
-      showDayNames: true,
-      showMonthNames: true,
-      showDayCounts: false,
-    },
-    chart: {
-      showMonthNames: true,
-      showChartYLabels: true,
-    },
-  },
-
-  // Description area
-  description: {
-    text: "My daily exercise log",
-  },
+```json
+{
+  "2026-01-15": 3,
+  "2026-01-16": 1,
+  "2026-01-18": 4
 }
 ```
 
-### Color Ranges
+Keys are dates (`YYYY-MM-DD`), values are counts. Days with 0 or missing entries stay blank. Edits to the file are picked up automatically — no restart needed.
 
-The module defaults to color ranges with minimums of 1, 2, 3, and 4 — suitable for simple daily habit counts. If your habit uses higher values, customize the thresholds via `heatJsOptions`:
+## Tracking Multiple Habits
 
-```js
-heatJsOptions: {
-  colorRanges: [
-    { id: "1", name: "Light",   minimum: 1,  cssClassName: "day-color-1" },
-    { id: "2", name: "Medium",  minimum: 5,  cssClassName: "day-color-2" },
-    { id: "3", name: "Heavy",   minimum: 10, cssClassName: "day-color-3" },
-    { id: "4", name: "Extreme", minimum: 20, cssClassName: "day-color-4" },
-  ],
-}
-```
-
-The `minimum` value is the threshold — any day with a count at or above that value will be colored with that range. Days with a count of 0 remain uncolored.
-
-### Title
-
-The module uses MagicMirror's built-in `header` for the title (recommended):
+Add a separate module entry for each habit. Place them in the same position to stack them vertically:
 
 ```js
 {
   module: "MMM-HeatMaps",
-  position: "bottom_bar",
-  header: "Exercise",  // <-- displayed above the heatmap
+  position: "bottom_left",
+  header: "Exercise",
   config: {
     dataFile: "habits/exercise.json",
   },
 },
+{
+  module: "MMM-HeatMaps",
+  position: "bottom_left",
+  header: "Putting Practice",
+  config: {
+    dataFile: "habits/putting.json",
+  },
+},
 ```
 
-To use Heat.js's own title bar instead, enable it via `heatJsOptions`:
+## Config Options
+
+| Option          | Type     | Default                  | Description                                                                                          |
+| --------------- | -------- | ------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `dataFile`      | `string` | `"habits/exercise.json"` | Path to the JSON data file. Relative paths resolve from the module directory.                        |
+| `lastNMonths`   | `number` | `0`                      | Only show the last N months. `0` shows the full year. Handles year boundaries correctly.             |
+| `heatJsOptions` | `object` | `{}`                     | Any [Heat.js binding options](https://www.heatjs.com/docs/binding/basic). Deep-merged with defaults. |
+
+## Customization
+
+All customization goes in `heatJsOptions`. Here are the most common tweaks:
+
+### Show only the map view (disable view switching)
+
+```js
+heatJsOptions: {
+  views: {
+    chart: { enabled: false },
+    line: { enabled: false },
+    days: { enabled: false },
+    months: { enabled: false },
+    colorRanges: { enabled: false },
+  },
+},
+```
+
+### Hide the legend
+
+```js
+heatJsOptions: {
+  guide: { enabled: false },
+},
+```
+
+### Hide the title bar dropdown
+
+```js
+heatJsOptions: {
+  title: {
+    showTitleDropDownButton: false,
+    showSectionText: false,
+  },
+},
+```
+
+### Custom color ranges
+
+By default, counts of 1-4 map to four green intensity levels. Customize the thresholds and colors:
+
+```js
+heatJsOptions: {
+  colorRanges: [
+    { id: "1", name: "Light",  minimum: 1, cssClassName: "day-color-1" },
+    { id: "2", name: "Medium", minimum: 2, cssClassName: "day-color-2" },
+    { id: "3", name: "Strong", minimum: 3, cssClassName: "day-color-3" },
+    { id: "4", name: "Max",    minimum: 4, cssClassName: "day-color-4" },
+  ],
+},
+```
+
+### Built-in color themes
+
+The module includes baby blue, pink, and purple themes in addition to the default green. Each has 4 tiers:
+
+| Theme           | Classes                                           |
+| --------------- | ------------------------------------------------- |
+| Green (default) | `day-color-1` through `day-color-4`               |
+| Baby Blue       | `day-color-blue-1` through `day-color-blue-4`     |
+| Pink            | `day-color-pink-1` through `day-color-pink-4`     |
+| Purple          | `day-color-purple-1` through `day-color-purple-4` |
+
+Example using a single blue tier for simple completion tracking:
+
+```js
+colorRanges: [
+  { id: "1", name: "Done", minimum: 1, cssClassName: "day-color-blue-3" },
+],
+```
+
+### Use Heat.js title instead of MagicMirror header
 
 ```js
 heatJsOptions: {
   title: {
     showText: true,
-    text: "My Exercise Tracker",
-    showYearSelector: true,       // show year navigation arrows
-    showTitleDropDownButton: true, // show view switcher dropdown
+    text: "My Habit",
   },
-}
+},
 ```
-
-For the full list of options, see:
-- [Basic Options](https://www.heatjs.com/docs/binding/basic)
-- [Map View](https://www.heatjs.com/docs/binding/view/map)
-- [Chart View](https://www.heatjs.com/docs/binding/view/chart)
-- [Line View](https://www.heatjs.com/docs/binding/view/line)
-- [Color Ranges](https://www.heatjs.com/docs/binding/colorrange)
-
-## Live Updates
-
-The module watches your JSON file for changes. Simply edit the file and the heatmap updates automatically — no restart needed.
 
 ## License
 
