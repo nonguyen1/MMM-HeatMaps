@@ -7,17 +7,22 @@ module.exports = NodeHelper.create({
 
   socketNotificationReceived(notification, payload) {
     if (notification === "SET_CONFIG") {
-      this.setupFileWatch(payload.dataFile, payload.identifier);
+      this.setupFileWatch(payload.dataFiles, payload.identifier);
     }
   },
 
-  setupFileWatch(dataFile, identifier) {
-    const filePath = path.isAbsolute(dataFile)
-      ? dataFile
-      : path.resolve(this.path, dataFile);
-
+  setupFileWatch(dataFiles, identifier) {
     if (this.watchers[identifier]) {
-      fs.unwatchFile(filePath);
+      fs.unwatchFile(this.watchers[identifier]);
+    }
+
+    const filePath = this.resolveDataFile(dataFiles);
+    if (!filePath) {
+      console.error(
+        `[MMM-HeatMaps] No data file found. Tried: ${dataFiles.join(", ")}`
+      );
+      this.sendSocketNotification("DATA_UPDATE", { identifier, data: {} });
+      return;
     }
 
     this.readAndSend(filePath, identifier);
@@ -26,6 +31,18 @@ module.exports = NodeHelper.create({
       this.readAndSend(filePath, identifier);
     });
     this.watchers[identifier] = filePath;
+  },
+
+  resolveDataFile(dataFiles) {
+    for (const dataFile of dataFiles) {
+      const resolved = path.isAbsolute(dataFile)
+        ? dataFile
+        : path.resolve(this.path, dataFile);
+      if (fs.existsSync(resolved)) {
+        return resolved;
+      }
+    }
+    return null;
   },
 
   readAndSend(filePath, identifier) {
@@ -44,5 +61,5 @@ module.exports = NodeHelper.create({
       fs.unwatchFile(this.watchers[id]);
     }
     this.watchers = {};
-  },
+  }
 });

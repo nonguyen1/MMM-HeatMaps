@@ -26,8 +26,11 @@ Module.register("MMM-HeatMaps", {
   start() {
     this.habitData = null;
     this.heatMapId = `mmm-heatmap-${this.identifier}`;
+    const dataFiles = Array.isArray(this.config.dataFile)
+      ? this.config.dataFile
+      : [this.config.dataFile];
     this.sendSocketNotification("SET_CONFIG", {
-      dataFile: this.config.dataFile,
+      dataFiles: dataFiles,
       identifier: this.identifier
     });
   },

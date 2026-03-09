@@ -65,11 +65,11 @@ Add a separate module entry for each habit. Place them in the same position to s
 
 ## Config Options
 
-| Option          | Type     | Default                  | Description                                                                                          |
-| --------------- | -------- | ------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `dataFile`      | `string` | `"habits/exercise.json"` | Path to the JSON data file. Relative paths resolve from the module directory.                        |
-| `lastNMonths`   | `number` | `0`                      | Only show the last N months. `0` shows the full year. Handles year boundaries correctly.             |
-| `heatJsOptions` | `object` | `{}`                     | Any [Heat.js binding options](https://www.heatjs.com/docs/binding/basic). Deep-merged with defaults. |
+| Option          | Type                | Default                  | Description                                                                                                                                                              |
+| --------------- | ------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `dataFile`      | `string` or `array` | `"habits/exercise.json"` | Path to the JSON data file. Relative paths resolve from the module directory. Pass an array of paths to use the first one found (see [Fallback Paths](#fallback-paths)). |
+| `lastNMonths`   | `number`            | `0`                      | Only show the last N months. `0` shows the full year. Handles year boundaries correctly.                                                                                 |
+| `heatJsOptions` | `object`            | `{}`                     | Any [Heat.js binding options](https://www.heatjs.com/docs/binding/basic). Deep-merged with defaults.                                                                     |
 
 ## Customization
 
@@ -151,6 +151,17 @@ heatJsOptions: {
     text: "My Habit",
   },
 },
+```
+
+### Fallback Paths
+
+If you run the same config on multiple machines (e.g., local dev and a Raspberry Pi), pass an array of paths. The module uses the first file that exists:
+
+```js
+dataFile: [
+  "/home/admin/Documents/MM/modules/MMM-HeatMaps/habits/exercise.json",
+  "habits/exercise.json",
+],
 ```
 
 ## License
