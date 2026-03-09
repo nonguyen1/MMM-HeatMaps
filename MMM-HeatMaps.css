@@ -1,3 +1,45 @@
 .mmm-heatmaps-wrapper {
   width: 100%;
 }
+
+/* Blue */
+.day-color-blue-1 {
+  background-color: #bfdbfe !important;
+}
+.day-color-blue-2 {
+  background-color: #60a5fa !important;
+}
+.day-color-blue-3 {
+  background-color: #2563eb !important;
+}
+.day-color-blue-4 {
+  background-color: #1e3a8a !important;
+}
+
+/* Pink */
+.day-color-pink-1 {
+  background-color: #fbcfe8 !important;
+}
+.day-color-pink-2 {
+  background-color: #f472b6 !important;
+}
+.day-color-pink-3 {
+  background-color: #db2777 !important;
+}
+.day-color-pink-4 {
+  background-color: #831843 !important;
+}
+
+/* Purple */
+.day-color-purple-1 {
+  background-color: #e9d5ff !important;
+}
+.day-color-purple-2 {
+  background-color: #a78bfa !important;
+}
+.day-color-purple-3 {
+  background-color: #7c3aed !important;
+}
+.day-color-purple-4 {
+  background-color: #4c1d95 !important;
+}
